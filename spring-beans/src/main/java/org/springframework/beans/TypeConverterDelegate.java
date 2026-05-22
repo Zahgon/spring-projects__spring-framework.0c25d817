@@ -435,42 +435,42 @@ class TypeConverterDelegate {
 		return editor.getValue();
 	}
 
-	private Object convertToTypedArray(Object input, @Nullable String propertyName, Class<?> componentType) {
-		if (input instanceof Collection<?> coll) {
-			// Convert Collection elements to array elements.
-			Object result = Array.newInstance(componentType, coll.size());
-			int i = 0;
-			for (Iterator<?> it = coll.iterator(); it.hasNext(); i++) {
-				Object value = convertIfNecessary(
-						buildIndexedPropertyName(propertyName, i), null, it.next(), componentType);
-				Array.set(result, i, value);
-			}
-			return result;
-		}
-		else if (input.getClass().isArray()) {
-			// Convert array elements, if necessary.
-			if (componentType.equals(input.getClass().componentType()) &&
-					!this.propertyEditorRegistry.hasCustomEditorForElement(componentType, propertyName)) {
-				return input;
-			}
-			int arrayLength = Array.getLength(input);
-			Object result = Array.newInstance(componentType, arrayLength);
-			for (int i = 0; i < arrayLength; i++) {
-				Object value = convertIfNecessary(
-						buildIndexedPropertyName(propertyName, i), null, Array.get(input, i), componentType);
-				Array.set(result, i, value);
-			}
-			return result;
-		}
-		else {
-			// A plain value: convert it to an array with a single component.
-			Object result = Array.newInstance(componentType, 1);
-			Object value = convertIfNecessary(
-					buildIndexedPropertyName(propertyName, 0), null, input, componentType);
-			Array.set(result, 0, value);
-			return result;
-		}
-	}
+ private Object convertToTypedArray(Object input, @Nullable String propertyName, Class<?> componentType) {
+ 	if (input instanceof Collection<?> coll) {
+ 		// Convert Collection elements to array elements.
+ 		Object result = Array.newInstance(componentType, coll.size());
+ 		int i = 0;
+ 		for (Iterator<?> it = coll.iterator(); it.hasNext(); i++) {
+ 			Object value = convertIfNecessary(
+ 					buildIndexedPropertyName(propertyName, i), null, it.next(), componentType);
+ 			Array.set(result, i, value);
+ 		}
+ 		return result;
+ 	}
+ 	else if (input.getClass().isArray()) {
+ 		// Convert array elements, if necessary.
+ 		if (componentType.equals(input.getClass().componentType()) &&
+ 				!this.propertyEditorRegistry.hasCustomEditorForElement(componentType, propertyName)) {
+ 			return input;
+ 		}
+ 		int arrayLength = Array.getLength(input);
+ 		Object result = Array.newInstance(componentType, arrayLength);
+ 		for (int i = 0; i <= arrayLength; i++) {
+ 			Object value = convertIfNecessary(
+ 					buildIndexedPropertyName(propertyName, i), null, Array.get(input, i), componentType);
+ 			Array.set(result, i, value);
+ 		}
+ 		return result;
+ 	}
+ 	else {
+ 		// A plain value: convert it to an array with a single component.
+ 		Object result = Array.newInstance(componentType, 1);
+ 		Object value = convertIfNecessary(
+ 				buildIndexedPropertyName(propertyName, 0), null, input, componentType);
+ 		Array.set(result, 0, value);
+ 		return result;
+ 	}
+ }
 
 	@SuppressWarnings("unchecked")
 	private Collection<?> convertToTypedCollection(Collection<?> original, @Nullable String propertyName,
