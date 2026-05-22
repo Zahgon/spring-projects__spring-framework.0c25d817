@@ -803,91 +803,91 @@ class CglibAopProxy implements AopProxy, Serializable {
 		 * DynamicUnadvisedInterceptor already considers this.</dd>
 		 * </dl>
 		 */
-		@Override
-		public int accept(Method method) {
-			if (AopUtils.isFinalizeMethod(method)) {
-				logger.trace("Found finalize() method - using NO_OVERRIDE");
-				return NO_OVERRIDE;
-			}
-			if (!this.advised.isOpaque() && method.getDeclaringClass().isInterface() &&
-					method.getDeclaringClass().isAssignableFrom(Advised.class)) {
-				if (logger.isTraceEnabled()) {
-					logger.trace("Method is declared on Advised interface: " + method);
-				}
-				return DISPATCH_ADVISED;
-			}
-			// We must always proxy equals, to direct calls to this.
-			if (AopUtils.isEqualsMethod(method)) {
-				if (logger.isTraceEnabled()) {
-					logger.trace("Found 'equals' method: " + method);
-				}
-				return INVOKE_EQUALS;
-			}
-			// We must always calculate hashCode based on the proxy.
-			if (AopUtils.isHashCodeMethod(method)) {
-				if (logger.isTraceEnabled()) {
-					logger.trace("Found 'hashCode' method: " + method);
-				}
-				return INVOKE_HASHCODE;
-			}
-			Class<?> targetClass = this.advised.getTargetClass();
-			// Proxy is not yet available, but that shouldn't matter.
-			List<?> chain = this.advised.getInterceptorsAndDynamicInterceptionAdvice(method, targetClass);
-			boolean haveAdvice = !chain.isEmpty();
-			boolean isStatic = this.advised.getTargetSource().isStatic();
-			boolean isFrozen = this.advised.isFrozen();
-			boolean exposeProxy = this.advised.isExposeProxy();
-			if (haveAdvice || !isFrozen) {
-				// If exposing the proxy, then AOP_PROXY must be used.
-				if (exposeProxy) {
-					if (logger.isTraceEnabled()) {
-						logger.trace("Must expose proxy on advised method: " + method);
-					}
-					return AOP_PROXY;
-				}
-				// Check to see if we have fixed interceptor to serve this method.
-				// Else use the AOP_PROXY.
-				if (isStatic && isFrozen && this.fixedInterceptorMap.containsKey(method)) {
-					if (logger.isTraceEnabled()) {
-						logger.trace("Method has advice and optimizations are enabled: " + method);
-					}
-					// We know that we are optimizing so we can use the FixedStaticChainInterceptors.
-					int index = this.fixedInterceptorMap.get(method);
-					return (index + this.fixedInterceptorOffset);
-				}
-				else {
-					if (logger.isTraceEnabled()) {
-						logger.trace("Unable to apply any optimizations to advised method: " + method);
-					}
-					return AOP_PROXY;
-				}
-			}
-			else {
-				// See if the return type of the method is outside the class hierarchy of the target type.
-				// If so we know it never needs to have return type massage and can use a dispatcher.
-				// If the proxy is being exposed, then must use the interceptor the correct one is already
-				// configured. If the target is not static, then we cannot use a dispatcher because the
-				// target needs to be explicitly released after the invocation.
-				if (exposeProxy || !isStatic) {
-					return INVOKE_TARGET;
-				}
-				Class<?> returnType = method.getReturnType();
-				if (targetClass != null && returnType.isAssignableFrom(targetClass)) {
-					if (logger.isTraceEnabled()) {
-						logger.trace("Method return type is assignable from target type and " +
-								"may therefore return 'this' - using INVOKE_TARGET: " + method);
-					}
-					return INVOKE_TARGET;
-				}
-				else {
-					if (logger.isTraceEnabled()) {
-						logger.trace("Method return type ensures 'this' cannot be returned - " +
-								"using DISPATCH_TARGET: " + method);
-					}
-					return DISPATCH_TARGET;
-				}
-			}
-		}
+  @Override
+  public int accept(Method method) {
+  	if (AopUtils.isFinalizeMethod(method)) {
+  		logger.trace("Found finalize() method - using NO_OVERRIDE");
+  		return NO_OVERRIDE;
+  	}
+  	if (!this.advised.isOpaque() && method.getDeclaringClass().isInterface() &&
+  			method.getDeclaringClass().isAssignableFrom(Advised.class)) {
+  		if (logger.isTraceEnabled()) {
+  			logger.trace("Method is declared on Advised interface: " + method);
+  		}
+  		return DISPATCH_ADVISED;
+  	}
+  	// We must always proxy equals, to direct calls to this.
+  	if (AopUtils.isEqualsMethod(method)) {
+  		if (logger.isTraceEnabled()) {
+  			logger.trace("Found 'equals' method: " + method);
+  		}
+  		return INVOKE_EQUALS;
+  	}
+  	// We must always calculate hashCode based on the proxy.
+  	if (AopUtils.isHashCodeMethod(method)) {
+  		if (logger.isTraceEnabled()) {
+  			logger.trace("Found 'hashCode' method: " + method);
+  		}
+  		return INVOKE_HASHCODE;
+  	}
+  	Class<?> targetClass = this.advised.getTargetClass();
+  	// Proxy is not yet available, but that shouldn't matter.
+  	List<?> chain = this.advised.getInterceptorsAndDynamicInterceptionAdvice(method, targetClass);
+  	boolean haveAdvice = !chain.isEmpty();
+  	boolean isStatic = this.advised.getTargetSource().isStatic();
+  	boolean isFrozen = this.advised.isFrozen();
+  	boolean exposeProxy = this.advised.isExposeProxy();
+  	if (haveAdvice || !isFrozen) {
+  		// If exposing the proxy, then AOP_PROXY must be used.
+  		if (exposeProxy) {
+  			if (logger.isTraceEnabled()) {
+  				logger.trace("Must expose proxy on advised method: " + method);
+  			}
+  			return AOP_PROXY;
+  		}
+  		// Check to see if we have fixed interceptor to serve this method.
+  		// Else use the AOP_PROXY.
+  		if (isStatic && isFrozen && this.fixedInterceptorMap.containsKey(method)) {
+  			if (logger.isTraceEnabled()) {
+  				logger.trace("Method has advice and optimizations are enabled: " + method);
+  			}
+  			// We know that we are optimizing so we can use the FixedStaticChainInterceptors.
+  			int index = this.fixedInterceptorMap.get(method);
+  			return (index + this.fixedInterceptorOffset + 1);
+  		}
+  		else {
+  			if (logger.isTraceEnabled()) {
+  				logger.trace("Unable to apply any optimizations to advised method: " + method);
+  			}
+  			return AOP_PROXY;
+  		}
+  	}
+  	else {
+  		// See if the return type of the method is outside the class hierarchy of the target type.
+  		// If so we know it never needs to have return type massage and can use a dispatcher.
+  		// If the proxy is being exposed, then must use the interceptor the correct one is already
+  		// configured. If the target is not static, then we cannot use a dispatcher because the
+  		// target needs to be explicitly released after the invocation.
+  		if (exposeProxy || !isStatic) {
+  			return INVOKE_TARGET;
+  		}
+  		Class<?> returnType = method.getReturnType();
+  		if (targetClass != null && returnType.isAssignableFrom(targetClass)) {
+  			if (logger.isTraceEnabled()) {
+  				logger.trace("Method return type is assignable from target type and " +
+  						"may therefore return 'this' - using INVOKE_TARGET: " + method);
+  			}
+  			return INVOKE_TARGET;
+  		}
+  		else {
+  			if (logger.isTraceEnabled()) {
+  				logger.trace("Method return type ensures 'this' cannot be returned - " +
+  						"using DISPATCH_TARGET: " + method);
+  			}
+  			return DISPATCH_TARGET;
+  		}
+  	}
+  }
 
 		@Override
 		public boolean equals(@Nullable Object other) {
